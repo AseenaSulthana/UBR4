@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification - Unbound3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .animated-bg {
+            background: linear-gradient(-45deg, #000000, #111111, #1a1a1a, #0a0a0a);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        /* THEME: #A244FF as primary accent, gradients, backgrounds, borders, hovers, etc. */
+        
+        .light-theme {
+            background: #f8f9fa !important;
+            color: #1f2937 !important;
+        }
+        
+        .light-theme .product-card {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #1f2937 !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        .light-theme .product-card:hover {
+            border-color: #A244FF !important;
+            box-shadow: 0 4px 12px rgba(162, 68, 255, 0.15) !important;
+        }
+        
+        .light-theme .text-gray-300 {
+            color: #374151 !important;
+        }
+        
+        .light-theme .text-gray-400 {
+            color: #6b7280 !important;
+        }
+        
+        .light-theme .text-white {
+            color: #1f2937 !important;
+        }
+        
+        .light-theme .bg-black {
+            background: #ffffff !important;
+        }
+        
+        .light-theme .bg-gray-900 {
+            background: #f3f4f6 !important;
+        }
+        
+        .light-theme .border-gray-800 {
+            border-color: #e5e7eb !important;
+        }
+        
+        .light-theme .professional-btn {
+            background: linear-gradient(135deg, #A244FF 0%, #7C1FFF 100%) !important;
+            border: 1px solid #A244FF !important;
+            color: #ffffff !important;
+        }
+        
+        .light-theme .professional-btn:hover {
+            background: linear-gradient(135deg, #7C1FFF 0%, #5B21B6 100%) !important;
+            box-shadow: 0 8px 25px rgba(162, 68, 255, 0.3) !important;
+        }
+        
+        .light-theme .card {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #1f2937 !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .form-container {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .otp-input {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(75, 85, 99, 0.5);
+            transition: all 0.3s ease;
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .otp-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="animated-bg text-white min-h-screen flex items-center justify-center">
+    <div class="w-full max-w-md mx-4">
+        <!-- Back to Sign Up -->
+        <div class="mb-6">
+            <a href="{{ url_for('signup') }}" class="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Sign Up
+            </a>
+        </div>
+        
+        <!-- OTP Verification Form -->
+        <div class="form-container rounded-2xl p-8 shadow-2xl">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="flex items-center space-x-2">
+                    <a href="{{ url_for('index') }}" class="text-2xl font-bold" style="text-decoration: none;">
+                        Unbound<span class="brand-3d">3D</span>
+                    </a>
+                </div>
+                <h1 class="text-3xl font-bold mb-2">Verify Your Email</h1>
+                <p class="text-gray-400">We've sent a 6-digit code to your email address</p>
+            </div>
+            
+            <!-- Email Display -->
+            <div class="bg-blue-600 bg-opacity-20 border border-blue-600 border-opacity-30 rounded-lg p-4 mb-6 text-center">
+                <i class="fas fa-envelope text-blue-400 text-2xl mb-2"></i>
+                <p class="text-blue-400 font-semibold" id="userEmail">{{ email }}</p>
+                <p class="text-sm text-gray-400">Check your inbox and spam folder</p>
+            </div>
+            
+            <!-- OTP Input -->
+            <form id="otpForm" class="space-y-6">
+                <input type="hidden" id="email" name="email" value="{{ email }}">
+                <div>
+                    <label class="block text-sm font-medium mb-4 text-center">Enter 6-Digit Code</label>
+                    <div class="flex justify-center space-x-3">
+                        <input type="text" maxlength="1" class="otp-input rounded-lg text-white focus:outline-none" data-index="0">
+                        <input type="text" maxlength="1" class="otp-input rounded-lg text-white focus:outline-none" data-index="1">
+                        <input type="text" maxlength="1" class="otp-input rounded-lg text-white focus:outline-none" data-index="2">
+                        <input type="text" maxlength="1" class="otp-input rounded-lg text-white focus:outline-none" data-index="3">
+                        <input type="text" maxlength="1" class="otp-input rounded-lg text-white focus:outline-none" data-index="4">
+                        <input type="text" maxlength="1" class="otp-input rounded-lg text-white focus:outline-none" data-index="5">
+                    </div>
+                </div>
+                
+                <!-- Timer -->
+                <div class="text-center">
+                    <p class="text-gray-400 text-sm">
+                        Code expires in <span id="timer" class="text-blue-400 font-semibold">05:00</span>
+                    </p>
+                </div>
+                
+                <button 
+                    type="submit" 
+                    class="btn-primary w-full py-3 rounded-lg font-semibold text-white"
+                    id="verifyBtn"
+                    disabled
+                >
+                    Verify Email
+                </button>
+            </form>
+            
+            <!-- Resend Code -->
+            <div class="mt-6 text-center">
+                <p class="text-gray-400 text-sm mb-3">Didn't receive the code?</p>
+                <button 
+                    id="resendBtn" 
+                    class="text-blue-400 hover:text-blue-300 font-medium disabled:text-gray-500 disabled:cursor-not-allowed"
+                    disabled
+                >
+                    Resend Code
+                </button>
+            </div>
+            
+            <!-- Help -->
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 text-xs">
+                    Having trouble? <a href="{{ url_for('coming_soon') }}" class="text-blue-400 hover:text-blue-300">Contact Support</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let timeLeft = 300; // 5 minutes in seconds
+        let timerInterval;
+        
+        // OTP Input handling
+        const otpInputs = document.querySelectorAll('.otp-input');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const resendBtn = document.getElementById('resendBtn');
+        
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', function(e) {
+                const value = e.target.value;
+                
+                if (!/^\d$/.test(value)) {
+                    e.target.value = '';
+                    return;
+                }
+                
+                if (value && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+                
+                checkOTPComplete();
+            });
+            
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+            
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text');
+                const digits = pastedData.replace(/\D/g, '').slice(0, 6);
+                
+                digits.split('').forEach((digit, i) => {
+                    if (otpInputs[i]) {
+                        otpInputs[i].value = digit;
+                    }
+                });
+                
+                checkOTPComplete();
+            });
+        });
+        
+        function checkOTPComplete() {
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+            verifyBtn.disabled = otp.length !== 6;
+        }
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').textContent = '00:00';
+                    resendBtn.disabled = false;
+                }
+            }, 1000);
+        }
+        
+        startTimer();
+        
+        document.getElementById('otpForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+            const email = document.getElementById('email').value;
+            
+            verifyBtn.textContent = 'Verifying...';
+            verifyBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/verify-otp', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ email, otp })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    sessionStorage.setItem('showWelcomeUBCoins', '1');
+                    alert('Email verified successfully! Redirecting to dashboard...');
+                    
+                    // Redirect to client-specific dashboard
+                    const clientId = result.client_id;
+                    if (clientId) {
+                        window.location.href = `/client/${clientId}`;
+                    } else {
+                        window.location.href = '{{ url_for("ub3d_client_2025") }}';
+                    }
+                } else {
+                    alert(result.error || 'Invalid OTP. Please try again.');
+                    otpInputs.forEach(input => input.value = '');
+                    otpInputs[0].focus();
+                    verifyBtn.textContent = 'Verify Email';
+                    checkOTPComplete();
+                }
+            } catch (error) {
+                alert('Verification failed. Please try again.');
+                verifyBtn.textContent = 'Verify Email';
+                checkOTPComplete();
+            }
+        });
+        
+        resendBtn.addEventListener('click', async function() {
+            const email = document.getElementById('email').value;
+            
+            timeLeft = 300;
+            resendBtn.disabled = true;
+            resendBtn.textContent = 'Code Sent!';
+            
+            otpInputs.forEach(input => input.value = '');
+            otpInputs[0].focus();
+            checkOTPComplete();
+            
+            clearInterval(timerInterval);
+            startTimer();
+            
+            try {
+                const response = await fetch('/api/resend-otp', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ email })
+                });
+                
+                const result = await response.json();
+                if (!response.ok) {
+                    alert(result.error || 'Error resending OTP');
+                    resendBtn.textContent = 'Resend Code';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error resending OTP');
+                resendBtn.textContent = 'Resend Code';
+            }
+            
+            setTimeout(() => {
+                resendBtn.textContent = 'Resend Code';
+            }, 2000);
+        });
+        
+        otpInputs[0].focus();
+    </script>
+</body>
+</html>
